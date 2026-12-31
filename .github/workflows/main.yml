@@ -3,14 +3,16 @@ on: [workflow_dispatch, push]
 jobs:
   build:
     runs-on: ubuntu-22.04
-    container: kivy/buildozer:latest
-    env:
-      BUILDOZER_WARN_ON_ROOT: "0"
     steps:
       - uses: actions/checkout@v4
       - name: Build APK
-        run: buildozer android debug
+        id: buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          command: buildozer android debug
+          buildozer_version: "1.5.0"
+          python_version: "3.11"
       - uses: actions/upload-artifact@v4
         with:
           name: NinjaZoneX-APK
-          path: bin/*.apk
+          path: ${{ steps.buildozer.outputs.filename }}
